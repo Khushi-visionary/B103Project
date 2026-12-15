@@ -1,7 +1,10 @@
+CREATE DATABASE IF NOT EXISTS ecommerce_db;
+USE ecommerce_db;
+
 -- ============================================================
 -- Database Tables Creation
 
-============================================================
+-- ============================================================
 
 
 
@@ -860,7 +863,7 @@ WHERE product_id = 1;
 -- Remove an abandoned cart
 
 DELETE FROM shopping_carts
-WHERE cart_id = 10
+WHERE cart_id = 4
 AND cart_status = 'Abandoned';
 
 -- ===========================Advanced SQL queries=========================
@@ -963,35 +966,7 @@ ORDER BY TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX;
 
 -- ===================Database Testing and Validation======================
 
--- Test database constraints
-
-
--- Test 1: Duplicate customer email
-INSERT INTO customers
-(first_name, last_name, email, phone)
-VALUES
-('Test', 'Customer', 'oliver.johnson@example.com', '+61400000001');
-
--- Test 2: Invalid category foreign key
-INSERT INTO products
-(category_id, product_name, description, price, sku, is_active)
-VALUES
-(999, 'Test Product', 'Invalid category test',
- 50.00, 'TEST-INVALID-001', 1);
-
--- Test 3: Negative product price
-INSERT INTO products
-(category_id, product_name, description, price, sku, is_active)
-VALUES
-(1, 'Negative Price Test', 'Constraint validation',
- -50.00, 'TEST-INVALID-002', 1);
-
--- Test 4: Zero quantity in order items
-INSERT INTO order_items
-(order_id, product_id, quantity, unit_price)
-VALUES
-(1, 1, 0, 50.00);
-
+-- Run intentional negative tests separately using Constraint_Tests.sql.
 
 -- Validate relationships and missing records
 
@@ -1026,3 +1001,29 @@ WHERE o.customer_id <> a.customer_id;
 
 -- Validate business rules
 
+
+-- Identify products requiring replenishment
+SELECT p.product_name, i.quantity_available, i.reorder_level
+FROM inventory i
+INNER JOIN products p ON i.product_id = p.product_id
+WHERE i.quantity_available <= i.reorder_level
+ORDER BY i.quantity_available ASC;
+
+-- Identify orders with excessive completed or refunded payments
+SELECT p.order_id, SUM(p.amount) AS total_paid, ot.order_total
+FROM payments p
+INNER JOIN (
+    SELECT order_id, SUM(quantity * unit_price) AS order_total
+    FROM order_items GROUP BY order_id
+) ot ON p.order_id = ot.order_id
+WHERE p.payment_status IN ('Completed', 'Refunded')
+GROUP BY p.order_id, ot.order_total
+HAVING SUM(p.amount) > ot.order_total;
+
+-- Identify cumulative refunds exceeding original payments
+SELECT p.payment_id, p.amount AS original_payment,
+       SUM(r.refund_amount) AS total_refunded
+FROM payments p
+INNER JOIN refunds r ON p.payment_id = r.payment_id
+GROUP BY p.payment_id, p.amount
+HAVING SUM(r.refund_amount) > p.amount;
