@@ -42,7 +42,7 @@ The project focuses on designing a relational database for an e-commerce busines
 
 **Video Demonstration:** [Add your YouTube or OneDrive link here]
 
-**Project Report:** [Add report link if available]
+**Project Report:** https://gismauniversity-my.sharepoint.com/:w:/g/personal/kaushal_khushi_gisma-student_com/IQAWS3F6tHX-Tq6s54pQz0s6AZOHIkm_lRLfkBjWKgjL8oQ?e=l2VMZV
 
 ## Author
 
